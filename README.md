@@ -190,7 +190,52 @@ logging a `CRITICAL` alert.
   Lighter weight since nothing runs between sends, but you lose the
   message-the-bot-anytime feature from step 7.
 
-### 9. Run the tests
+### 9. Or: run it on GitHub Actions instead of your own PC (recommended if your PC sleeps)
+
+Everything above needs your machine to be on at send time. `.github/workflows/daily-report.yml`
+(already in this repo) runs the daily send on GitHub's free infrastructure
+instead - no local machine required at all. One-time setup:
+
+1. **Create a GitHub repo** (github.com → New repository). Private is
+   recommended. Don't initialize it with a README/`.gitignore`/license -
+   this project already has commits ready to push.
+2. **Push this project:**
+   ```bash
+   git remote add origin https://github.com/<you>/<repo-name>.git
+   git push -u origin main
+   ```
+   (`.env` is git-ignored and was never committed - your API keys stay
+   local. Only `.env.example` - the template with no real values - is in
+   the repo.)
+3. **Add your secrets**: repo → Settings → Secrets and variables → Actions
+   → New repository secret. Add these four (values from your local `.env`,
+   typed directly into GitHub's UI - never share them anywhere else):
+   - `TELEGRAM_BOT_TOKEN`
+   - `TELEGRAM_CHAT_ID`
+   - `FINNHUB_API_KEY`
+   - `NEWSAPI_API_KEY`
+4. **Test it**: repo → Actions tab → "Daily Market Intelligence Report" →
+   "Run workflow" (this is the `workflow_dispatch` trigger, for on-demand
+   manual runs) → confirm you get a Telegram message and the run succeeds.
+5. From then on it fires automatically at 07:33 America/Los_Angeles (PDT)
+   on weekdays - no PC, no open terminal, nothing to keep running.
+
+**Known limitations** (see [Design notes](#design-notes--known-mvp-limitations)
+below for details): scheduled runs aren't guaranteed to fire at the exact
+minute (GitHub can delay under load), GitHub auto-disables scheduled
+workflows after 60 days with no repo activity (re-enable from the Actions
+tab, or push any small commit to reset the clock), and the cron time needs
+a manual ±1 hour tweak around DST changes (mid-March, early November)
+since GitHub cron is UTC-only. Report history (SQLite) persists across
+runs via `actions/cache`, keyed off `data/reports.db`.
+
+This workflow only powers the scheduled send - the on-demand Telegram
+listener (step 7) still needs a long-running process, so it only works via
+`--serve`/`--telegram-listen` on a machine you control, not via GitHub
+Actions (which only runs on-demand for the duration of each job, not
+continuously).
+
+### 10. Run the tests
 
 ```bash
 python -m pytest -q
