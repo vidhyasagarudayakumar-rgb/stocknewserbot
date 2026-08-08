@@ -2,12 +2,13 @@ name: Daily Market Intelligence Report
 
 on:
   schedule:
-    # 07:33 America/Los_Angeles (PDT, UTC-7). Chosen a few minutes off the
-    # hour to avoid GitHub Actions' scheduling congestion right at :00/:30.
-    # GitHub cron is UTC-only and does NOT auto-adjust for daylight saving -
-    # shift this by ±1 hour around mid-March and early November if you want
-    # it pinned to 07:33 local time year-round (currently set for PDT).
-    - cron: "33 14 * * 1-5"
+    # 07:33 America/Los_Angeles (PDT, UTC-7), every day including weekends.
+    # Chosen a few minutes off the hour to avoid GitHub Actions' scheduling
+    # congestion right at :00/:30. GitHub cron is UTC-only and does NOT
+    # auto-adjust for daylight saving - shift this by ±1 hour around
+    # mid-March and early November if you want it pinned to 07:33 local
+    # time year-round (currently set for PDT).
+    - cron: "33 14 * * *"
   workflow_dispatch: {} # lets you trigger a run manually from the Actions tab, for testing
 
 jobs:

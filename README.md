@@ -1,9 +1,10 @@
 # Daily Market & Tech Intelligence Agent
 
-A personal "morning intelligence desk": every weekday morning it generates one
-message covering the stock moves, market-moving macro news, and top tech/AI
-developments worth knowing about - with sources, catalyst confidence levels,
-and an internal "watch score" (never a buy/sell signal).
+A personal "morning intelligence desk": every morning (including weekends,
+configurable via `WEEKDAYS_ONLY`) it generates one message covering the stock
+moves, market-moving macro news, and top tech/AI developments worth knowing
+about - with sources, catalyst confidence levels, and an internal "watch
+score" (never a buy/sell signal).
 
 Delivery defaults to **Telegram**, which is completely free (no per-message
 cost, no paid tier). Twilio WhatsApp is still supported as an optional
@@ -218,7 +219,8 @@ instead - no local machine required at all. One-time setup:
    "Run workflow" (this is the `workflow_dispatch` trigger, for on-demand
    manual runs) → confirm you get a Telegram message and the run succeeds.
 5. From then on it fires automatically at 07:33 America/Los_Angeles (PDT)
-   on weekdays - no PC, no open terminal, nothing to keep running.
+   every day, including weekends - no PC, no open terminal, nothing to
+   keep running.
 
 **Known limitations** (see [Design notes](#design-notes--known-mvp-limitations)
 below for details): scheduled runs aren't guaranteed to fire at the exact
