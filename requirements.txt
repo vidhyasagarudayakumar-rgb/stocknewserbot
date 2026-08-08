@@ -1,0 +1,12 @@
+python-dotenv==1.0.1
+requests==2.32.3
+APScheduler==3.10.4
+tzdata==2024.1
+langdetect==1.0.9
+pytest==8.3.3
+pytest-mock==3.14.0
+
+# Optional: only needed if you set NOTIFICATION_PROVIDER=twilio (paid WhatsApp
+# delivery). The default NOTIFICATION_PROVIDER=telegram needs nothing extra -
+# it only uses `requests` above, and Telegram delivery is completely free.
+# twilio==9.3.7

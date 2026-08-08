@@ -1,0 +1,58 @@
+name: Daily Market Intelligence Report
+
+on:
+  schedule:
+    # 07:33 America/Los_Angeles (PDT, UTC-7). Chosen a few minutes off the
+    # hour to avoid GitHub Actions' scheduling congestion right at :00/:30.
+    # GitHub cron is UTC-only and does NOT auto-adjust for daylight saving -
+    # shift this by ±1 hour around mid-March and early November if you want
+    # it pinned to 07:33 local time year-round (currently set for PDT).
+    - cron: "33 14 * * 1-5"
+  workflow_dispatch: {} # lets you trigger a run manually from the Actions tab, for testing
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    env:
+      # --- Non-secret configuration (mirrors .env) ---
+      NOTIFICATION_PROVIDER: telegram
+      MARKET_DATA_PROVIDER: finnhub
+      NEWS_PROVIDERS: finnhub,newsapi
+      MARKET_DISCOVERY_ENABLED: "true"
+      MARKET_DISCOVERY_COUNT: "15"
+      MARKET_DISCOVERY_MAX_WATCH_SLOTS: "2"
+      WATCHLIST: AAPL,MSFT,GOOGL,AMZN,NVDA,META,TSLA,AMD,AVGO,NFLX,CRM,ORCL,ADBE,INTC,QCOM,PLTR,SMCI,MU,ARM,SNOW,PANW,CRWD,NOW,IBM,UBER
+      SCORE_WEIGHT_CATALYST: "0.30"
+      SCORE_WEIGHT_PRICE: "0.15"
+      SCORE_WEIGHT_VOLUME: "0.15"
+      SCORE_WEIGHT_NEWS: "0.20"
+      SCORE_WEIGHT_SECTOR: "0.10"
+      SCORE_WEIGHT_UPCOMING: "0.10"
+      DATABASE_PATH: data/reports.db
+      LOG_LEVEL: INFO
+      LOG_FILE: logs/app.log
+      # --- Secrets (set these in Settings -> Secrets and variables -> Actions) ---
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+      NEWSAPI_API_KEY: ${{ secrets.NEWSAPI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore report history (SQLite)
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: report-history-${{ github.run_id }}
+          restore-keys: |
+            report-history-
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Send today's report
+        run: python -m app.run --send
